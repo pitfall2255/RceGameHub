@@ -1,42 +1,57 @@
 # RCE Game Hub
 
-Onofficiële fan-app (Windows) voor de games die Real Civil Engineer op YouTube speelt. C# WPF, .NET 10, zelfde basis als RaceSim Garage.
+An unofficial Windows fan app for the games [Real Civil Engineer](https://www.youtube.com/@RealCivilEngineerGaming) plays on YouTube. Not made by or connected to Real Civil Engineer.
 
-## Wat de app doet
+## Download
 
-- **Games**: alle games uit `games.json`, plus games die de app zelf in de videofeed vindt. Met cover, prijs, korting, speeltijd en een startknop als de game op de pc staat (Steam of Epic).
-- **Video's**: de nieuwste video's, gekoppeld aan de game. Een klik opent YouTube.
-- **Nieuws**: Steam-aankondigingen van die games.
-- **Links**: zijn kanalen, community en winkel.
+Get the latest version from the [releases page](https://github.com/pitfall2255/RceGameHub/releases/latest):
 
-## Hoe een video aan een game wordt gekoppeld
+- `RceGameHub-Setup-x.y.z.exe`: installer, no administrator rights needed
+- `RceGameHub.exe`: the app as a single file, no installation
 
-RCE zet de game als hashtag onder elke video (`#dirttown`). De app:
+Requires 64-bit Windows 10 or 11.
 
-1. zoekt de hashtag op in de bekende games (`Key` en `Aliases`);
-2. zoekt anders de losse woorden terug in de titel of beschrijving ("Dirt Town") en zoekt die naam op Steam. Alleen een exacte naam telt;
-3. neemt de game zonder Steam-pagina op als hij daar niet staat, en zoekt na drie dagen opnieuw.
+The files are not code-signed, so Windows SmartScreen may show a warning the first time you run them.
 
-Gaat een koppeling mis, zet de game dan met de juiste hashtag in `games.json`.
+## What it does
 
-## Bronnen
+- **Games**: all games from `games.json`, plus games the app finds in the video feed by itself. With cover, price, discount, playtime and a Play button if the game is installed (Steam or Epic).
+- **Videos**: the latest videos, each linked to its game. A click opens YouTube.
+- **News**: Steam announcements for those games.
+- **Links**: his channels, community and shop.
 
-Alles zonder sleutel of account: YouTube RSS (`feeds/videos.xml`), Steam `storesearch`, `IStoreBrowseService/GetItems` en `ISteamNews`.
+The app is available in English and Dutch and follows the Windows language.
 
-De YouTube-feed geeft alleen de laatste 15 video's. De app bewaart wat hij heeft gezien, dus de lijst groeit vanzelf. Van games met een `Playlist` in `games.json` komen ook 15 oudere afleveringen mee.
+## How a video is linked to a game
 
-## Bouwen
+RCE puts the game as a hashtag under every video (`#dirttown`). The app:
+
+1. looks up the hashtag in the known games (`Key` and `Aliases`);
+2. otherwise finds the separate words in the title or description ("Dirt Town") and searches Steam for that name. Only an exact name counts;
+3. adds the game without a Steam page if it isn't there, and searches again after three days.
+
+If a video ends up with the wrong game, add the game with the right hashtag to `games.json`.
+
+## Sources
+
+Everything works without a key or account: YouTube RSS (`feeds/videos.xml`), Steam `storesearch`, `IStoreBrowseService/GetItems` and `ISteamNews`.
+
+The YouTube feed only contains the latest 15 videos. The app remembers what it has seen, so the list grows over time. Games with a `Playlist` in `games.json` also get up to 15 older episodes.
+
+## Building
+
+C# WPF on .NET 10.
 
 ```powershell
 dotnet publish -c Release -o publish
 ```
 
-Installer (Inno Setup 6, per gebruiker, zonder beheerdersrechten), na het publiceren:
+Installer (Inno Setup 6, per user, no administrator rights), after publishing:
 
 ```powershell
 & "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" installer\RceGameHub.iss
 ```
 
-Het versienummer komt uit `<Version>` in het csproj; verhoog dat bij elke release.
+The version number comes from `<Version>` in the csproj; raise it for every release.
 
-Gegevens staan in `%APPDATA%\RceGameHub` (`state.json`, `img`, `fouten.log`). Taal volgt Windows (Nederlands of Engels); testen met `--lang=nl`. Met de omgevingsvariabele `RCEGAMEHUB_DATA` gebruikt de app een andere gegevensmap. Een extra taal toevoegen: `Lang\xx.txt`.
+Data is stored in `%APPDATA%\RceGameHub` (`state.json`, `img`, `fouten.log`). Use `--lang=nl` or `--lang=en` to test a language. Set the environment variable `RCEGAMEHUB_DATA` to use a different data folder. To add a language, add `Lang\xx.txt`.
